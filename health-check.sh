@@ -44,9 +44,9 @@ echo "Testing API Endpoint:"
 echo "--------------------"
 if curl -f http://localhost:3000/health 2>/dev/null; then
     echo ""
-    echo "✅ API is responding"
+    echo "API is responding"
 else
-    echo "❌ API is not responding"
+    echo "API is not responding"
 fi
 
 echo ""

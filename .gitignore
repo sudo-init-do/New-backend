@@ -7,3 +7,13 @@ coverage/
 .vscode/
 .idea/
 *.zip
+# Sensitive docs (API keys, setup guides, Docker summary, etc.)
+API_KEYS_SETUP.md
+API_KEYS_QUICK.md
+DOCKER_SUMMARY.md
+DOCKER.md
+PROJECT_SUMMARY.md
+QUICKSTART.md
+# Middleware source files (if you want to exclude them from version control)
+src/middleware/*.ts
+src/middleware/*.js
