@@ -1,6 +1,6 @@
 import express from 'express';
 import admin from 'firebase-admin';
-import { protect } from '../middleware/auth';
+import { authMiddleware } from '../middleware/auth';
 import { AppError } from '../utils/errorHandler';
 import User from '../models/User';
 
@@ -16,7 +16,7 @@ const router = express.Router();
 // @route   POST /api/notifications/send
 // @desc    Send push notification to a user
 // @access  Private (Admin or System)
-router.post('/send', protect, async (req, res, next) => {
+router.post('/send', authMiddleware, async (req, res, next) => {
     try {
         const { userId, title, body } = req.body;
 

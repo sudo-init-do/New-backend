@@ -1,6 +1,6 @@
 import express from 'express';
 import User from '../models/User';
-import { protect } from '../middleware/auth';
+import { authMiddleware } from '../middleware/auth';
 import { validate } from '../middleware/validate';
 import Joi from 'joi';
 import multer from 'multer';
@@ -19,7 +19,7 @@ const updateProfileSchema = Joi.object({
 // @route   GET /api/users/profile
 // @desc    Get user profile
 // @access  Private
-router.get('/profile', protect, async (req, res, next) => {
+router.get('/profile', authMiddleware, async (req, res, next) => {
     try {
         const user = await User.findById(req.user!.id).select('-password');
         if (!user) {
@@ -34,7 +34,7 @@ router.get('/profile', protect, async (req, res, next) => {
 // @route   PUT /api/users/profile
 // @desc    Update user profile
 // @access  Private
-router.put('/profile', protect, validate(updateProfileSchema), async (req, res, next) => {
+router.put('/profile', authMiddleware, validate(updateProfileSchema), async (req, res, next) => {
     try {
         const user = await User.findByIdAndUpdate(req.user!.id, req.body, {
             new: true,
@@ -50,7 +50,7 @@ router.put('/profile', protect, validate(updateProfileSchema), async (req, res, 
 // @route   POST /api/users/avatar
 // @desc    Upload profile picture
 // @access  Private
-router.post('/avatar', protect, upload.single('avatar'), async (req, res, next) => {
+router.post('/avatar', authMiddleware, upload.single('avatar'), async (req, res, next) => {
     try {
         if (!req.file) {
             return next(new AppError('Please upload a file', 400));

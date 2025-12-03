@@ -1,0 +1,144 @@
+openapi: 3.0.0
+info:
+  title: Go Pick Up API
+  description: API documentation for Go Pick Up backend
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000/api
+    description: Local server
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [user, driver, admin]
+    Booking:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [truck, van]
+        weight:
+          type: number
+        pickupAddress:
+          type: string
+        dropoffAddress:
+          type: string
+        status:
+          type: string
+        price:
+          type: number
+security:
+  - bearerAuth: []
+paths:
+  /auth/signup:
+    post:
+      summary: Register a new user
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                password:
+                  type: string
+      responses:
+        201:
+          description: User created
+  /auth/login:
+    post:
+      summary: Login user
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+      responses:
+        200:
+          description: Login successful
+  /bookings:
+    get:
+      summary: Get user bookings
+      tags: [Bookings]
+      responses:
+        200:
+          description: List of bookings
+    post:
+      summary: Create a booking
+      tags: [Bookings]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Booking'
+      responses:
+        201:
+          description: Booking created
+  /bookings/available:
+    get:
+      summary: Get available bookings (Driver only)
+      tags: [Bookings]
+      responses:
+        200:
+          description: List of available bookings
+  /payments/charge:
+    post:
+      summary: Process payment
+      tags: [Payments]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [bookingId, amount, source, provider]
+              properties:
+                bookingId:
+                  type: string
+                amount:
+                  type: number
+                source:
+                  type: string
+                provider:
+                  type: string
+      responses:
+        201:
+          description: Payment successful
+  /analytics/dashboard:
+    get:
+      summary: Get admin dashboard stats
+      tags: [Analytics]
+      responses:
+        200:
+          description: Dashboard stats

@@ -1,34 +1,33 @@
 import { Request, Response, NextFunction } from 'express';
-import jwt from 'jsonwebtoken';
+import { verifyToken } from '../utils/jwt';
 import { AppError } from '../utils/errorHandler';
-import User, { IUser } from '../models/User';
 
-interface JwtPayload {
-    id: string;
-}
+export const authMiddleware = (req: Request, res: Response, next: NextFunction) => {
+    // Get token from header
+    const authHeader = req.headers.authorization;
 
-export const protect = async (req: Request, res: Response, next: NextFunction) => {
-    let token;
-
-    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
-        token = req.headers.authorization.split(' ')[1];
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return next(new AppError('Not authorized, no token', 401));
     }
 
-    if (!token) {
-        return next(new AppError('Not authorized to access this route', 401));
-    }
+    const token = authHeader.split(' ')[1];
 
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET as string) as JwtPayload;
-        const user = await User.findById(decoded.id);
+        const decoded = verifyToken(token);
 
-        if (!user) {
-            return next(new AppError('No user found with this id', 404));
+        if (!decoded) {
+            return next(new AppError('Not authorized, token failed', 401));
         }
 
-        req.user = user;
+        // Attach user info to request
+        // @ts-ignore
+        req.user = {
+            id: (decoded as any).sub,
+            role: (decoded as any).role
+        };
+
         next();
     } catch (error) {
-        return next(new AppError('Not authorized to access this route', 401));
+        return next(new AppError('Not authorized, token failed', 401));
     }
 };

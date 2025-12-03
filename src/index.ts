@@ -8,6 +8,9 @@ import rateLimit from 'express-rate-limit';
 import { Server } from 'socket.io';
 import passport from 'passport';
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
+import swaggerUi from 'swagger-ui-express';
+import YAML from 'yamljs';
+import path from 'path';
 
 import authRoutes from './routes/auth';
 import userRoutes from './routes/users';
@@ -16,6 +19,8 @@ import chatRoutes from './routes/chat';
 import mapRoutes from './routes/maps';
 import notificationRoutes from './routes/notifications';
 import serviceRoutes from './routes/services';
+import paymentRoutes from './routes/payments';
+import analyticsRoutes from './routes/analytics';
 
 import { errorHandler, logger } from './utils/errorHandler';
 import { setupSocket } from './socket';
@@ -71,7 +76,9 @@ passport.use(
                         googleId: profile.id,
                         name: profile.displayName,
                         email: profile.emails?.[0].value,
-                        photoUrl: profile.photos?.[0].value,
+                        avatar: profile.photos?.[0].value,
+                        role: 'user',
+                        isVerified: true // Google users are verified
                     });
                 }
                 return done(null, user);
@@ -86,6 +93,14 @@ app.use(passport.initialize());
 // Socket.io Setup
 setupSocket(io);
 
+// Swagger Docs
+try {
+    const swaggerDocument = YAML.load(path.join(__dirname, '../swagger.yaml'));
+    app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+} catch (e) {
+    logger.warn('Swagger file not found, skipping docs');
+}
+
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
@@ -94,6 +109,8 @@ app.use('/api/chat', chatRoutes);
 app.use('/api/maps', mapRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/services', serviceRoutes);
+app.use('/api/payments', paymentRoutes);
+app.use('/api/analytics', analyticsRoutes);
 
 // Health Check
 app.get('/health', (req, res) => {
