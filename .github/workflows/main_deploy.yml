@@ -26,8 +26,8 @@ jobs:
           file: ./Dockerfile.production
           push: true
           tags: |
-            ghcr.io/sudo-which-op/evolve-staging:latest
-            ghcr.io/sudo-which-op/evolve-staging:${{ github.sha }}
+            ghcr.io/sudo-init-do/new-backend:latest
+            ghcr.io/sudo-init-do/new-backend:${{ github.sha }}
 
   deploy:
     runs-on: ubuntu-latest
