@@ -24,3 +24,7 @@ DEPLOYMENT_SETUP_GUIDE.md
 DEPLOYMENT_CHECKLIST.md
 CI_CD_SETUP.md
 
+# All markdown files except README.md
+*.md
+!README.md
+
